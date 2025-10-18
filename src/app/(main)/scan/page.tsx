@@ -1,10 +1,11 @@
+
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
-import { Camera, HelpCircle, VideoOff, Loader2, ScanLine } from "lucide-react";
+import { Camera, HelpCircle, VideoOff, Loader2, ScanLine, FileText } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -15,17 +16,27 @@ import {
   DialogDescription,
   DialogFooter,
 } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+
+// Mock data, to be replaced with data from Firestore
+const userDocuments = [
+  { id: "doc1", name: "National ID Card" },
+  { id: "doc2", name: "Bachelor's Degree" },
+  { id: "doc3", name: "Health Insurance" },
+];
 
 export default function ScanPage() {
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(
-    null
-  );
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [scannedData, setScannedData] = useState<string | null>(null);
   const [isScanning, setIsScanning] = useState(false);
+  const [cameraOn, setCameraOn] = useState(false);
+  const [selectedDocs, setSelectedDocs] = useState<Record<string, boolean>>({});
+  
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
-  const [cameraOn, setCameraOn] = useState(false);
 
   const stopCamera = () => {
     if (streamRef.current) {
@@ -35,6 +46,7 @@ export default function ScanPage() {
         videoRef.current.srcObject = null;
       }
       setCameraOn(false);
+      setIsScanning(false);
     }
   };
 
@@ -50,7 +62,8 @@ export default function ScanPage() {
       return;
     }
     try {
-      setHasCameraPermission(null);
+      setHasCameraPermission(null); // Reset permission state
+      setIsScanning(true); // Show loading state
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
@@ -60,19 +73,18 @@ export default function ScanPage() {
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
       }
-      setIsScanning(true);
     } catch (error) {
       console.error("Error accessing camera:", error);
       setHasCameraPermission(false);
+      setIsScanning(false);
       toast({
         variant: "destructive",
         title: "Camera Access Denied",
-        description:
-          "Please enable camera permissions in your browser settings.",
+        description: "Please enable camera permissions in your browser settings.",
       });
     }
   };
-
+  
   useEffect(() => {
     // Cleanup on component unmount
     return () => {
@@ -83,34 +95,41 @@ export default function ScanPage() {
 
   useEffect(() => {
     let scanTimeout: NodeJS.Timeout;
-    if (isScanning && hasCameraPermission) {
+    if (isScanning && cameraOn) {
       // Simulate scanning for a QR code
+      toast({
+          title: "Scanning in progress...",
+          description: "Hold your device steady.",
+      });
       scanTimeout = setTimeout(() => {
         setIsScanning(false);
-        setScannedData("orgId:XYZ_Hospital_123");
+        setScannedData("orgId:City_Hospital_456");
         toast({
-          title: "QR Code Detected!",
+          title: "Scan complete!",
           description: "Processing your data...",
         });
         setTimeout(() => stopCamera(), 500); // Turn off camera shortly after scan
       }, 3000); // Simulate a 3-second scan
     }
     return () => clearTimeout(scanTimeout);
-  }, [isScanning, hasCameraPermission, toast]);
+  }, [isScanning, cameraOn, toast]);
 
   const handleShare = () => {
-    console.log("Sharing data with:", scannedData);
+    const docsToShare = Object.keys(selectedDocs).filter(id => selectedDocs[id]);
+    console.log("Sharing documents:", docsToShare, "with:", scannedData);
     toast({
-      title: "Data Shared",
-      description: `Your basic info has been securely shared.`,
+      title: "Data Shared Successfully",
+      description: `Selected documents have been securely shared with the organization.`,
     });
     setScannedData(null);
+    setSelectedDocs({});
   };
 
   const handleCloseDialog = () => {
     setScannedData(null);
+    setSelectedDocs({});
   };
-
+  
   const handleScanAgain = () => {
     setScannedData(null);
     startCamera();
@@ -136,30 +155,23 @@ export default function ScanPage() {
                     muted
                   />
                   {isScanning && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
+                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/40">
                       <ScanLine className="h-24 w-24 text-white/50 animate-pulse" />
                       <p className="mt-4 text-white font-semibold">Scanning...</p>
-                    </div>
-                  )}
-                  {scannedData && !isScanning && (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-                      <p className="text-white font-semibold text-lg">
-                        Scan Complete!
-                      </p>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="flex flex-col items-center text-muted-foreground/50">
-                  {hasCameraPermission === null && isScanning ? (
+                   {hasCameraPermission === null && isScanning ? (
                     <Loader2 className="h-24 w-24 animate-spin" />
                   ) : (
                     <VideoOff className="h-24 w-24" />
                   )}
-                  <p className="mt-2">
+                   <p className="mt-2 text-center px-4">
                     {hasCameraPermission === null && isScanning
-                      ? "Requesting Camera..."
-                      : "Camera is off"}
+                      ? "Requesting camera access..."
+                      : "Camera is off. Press 'Start Scan' to begin."}
                   </p>
                 </div>
               )}
@@ -169,58 +181,76 @@ export default function ScanPage() {
               <Alert variant="destructive">
                 <AlertTitle>Camera Access Required</AlertTitle>
                 <AlertDescription>
-                  Please allow camera access in your browser settings to use
-                  this feature. You may need to refresh the page after granting
-                  permission.
+                  Please allow camera access in your browser settings to use this feature.
                 </AlertDescription>
               </Alert>
             )}
 
             {scannedData ? (
-              <Button onClick={handleScanAgain} className="w-full">
-                <Camera className="mr-2 h-5 w-5" />
-                Scan Again
-              </Button>
+                <Button onClick={handleScanAgain} className="w-full">
+                    <Camera className="mr-2 h-5 w-5" />
+                    Scan Again
+                </Button>
             ) : cameraOn ? (
-              <Button variant="outline" className="w-full" disabled>
-                <HelpCircle className="mr-2 h-5 w-5" />
-                Position the QR code in the frame
+              <Button onClick={stopCamera} variant="outline" className="w-full">
+                <VideoOff className="mr-2 h-5 w-5" />
+                Stop Camera
               </Button>
             ) : (
-               <Button onClick={startCamera} className="w-full">
+               <Button onClick={startCamera} className="w-full" disabled={isScanning}>
                 <Camera className="mr-2 h-5 w-5" />
-                Start Scan
+                {isScanning ? "Starting..." : "Start Scan"}
               </Button>
             )}
           </CardContent>
         </Card>
       </div>
 
-      <Dialog
-        open={!!scannedData}
-        onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}
-      >
-        <DialogContent>
+      <Dialog open={!!scannedData} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
+        <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
-            <DialogTitle>Connect with Organization</DialogTitle>
+            <DialogTitle>Secure Document Sharing</DialogTitle>
             <DialogDescription>
-              Do you want to share your basic data (Name, CNIC, Phone) with the
-              organization linked to this QR code?
+              Verify your identity and select the documents you want to share with the organization.
             </DialogDescription>
           </DialogHeader>
-          <div className="py-4 px-2 bg-muted rounded-md">
-            <p className="text-sm font-mono text-muted-foreground break-all">
-              {scannedData}
-            </p>
+          <div className="grid gap-6 py-4">
+            <div className="grid gap-3">
+              <Label htmlFor="otp">Verification Code</Label>
+              <Input id="otp" type="text" placeholder="Enter OTP or Password" />
+              <p className="text-xs text-muted-foreground">An OTP has been sent to your registered number.</p>
+            </div>
+            <div className="grid gap-4">
+                <h3 className="font-medium">Select Documents to Share:</h3>
+                <div className="space-y-3 rounded-md border p-4 max-h-48 overflow-y-auto">
+                    {userDocuments.map(doc => (
+                        <div key={doc.id} className="flex items-center space-x-3">
+                            <Checkbox 
+                                id={doc.id} 
+                                checked={selectedDocs[doc.id] || false}
+                                onCheckedChange={(checked) => setSelectedDocs(prev => ({ ...prev, [doc.id]: !!checked }))}
+                            />
+                            <Label htmlFor={doc.id} className="flex items-center gap-2 font-normal cursor-pointer">
+                                <FileText className="h-4 w-4 text-muted-foreground" />
+                                {doc.name}
+                            </Label>
+                        </div>
+                    ))}
+                </div>
+            </div>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseDialog}>
               Cancel
             </Button>
-            <Button onClick={handleShare}>Share Now</Button>
+            <Button onClick={handleShare} disabled={Object.values(selectedDocs).every(v => !v)}>
+              Share Securely
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
     </>
   );
 }
+
+    
