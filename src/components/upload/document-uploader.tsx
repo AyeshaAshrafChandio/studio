@@ -7,13 +7,11 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/componen
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UploadCloud, FileCheck2, Loader2, AlertCircle } from "lucide-react";
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { Progress } from "../ui/progress";
 
-const initialState = {
-  message: "",
-};
+const initialState = {};
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -52,14 +50,18 @@ export function DocumentUploader() {
       reader.readAsDataURL(file);
     }
   };
-
+  
   const handleReset = () => {
     setPreview(null);
     setFileName("");
     if (formRef.current) {
       formRef.current.reset();
     }
-    // Note: useFormState doesn't have a built-in reset, this component would need to be re-keyed to fully reset state
+    if (hiddenInputRef.current) {
+        hiddenInputRef.current.value = "";
+    }
+    // A trick to reset the form state by re-triggering the form action with empty data
+    formAction(new FormData());
   };
 
   return (
@@ -95,12 +97,12 @@ export function DocumentUploader() {
             </div>
           ) : (
             <div className="w-full flex justify-center">
-              <div className="relative w-48 h-48">
+              <div className="relative w-full h-48">
                 <Image
                   src={preview}
                   alt="Document preview"
-                  layout="fill"
-                  objectFit="contain"
+                  fill
+                  style={{ objectFit: 'contain' }}
                 />
               </div>
             </div>
@@ -143,12 +145,12 @@ export function DocumentUploader() {
           )}
         </CardContent>
         <CardFooter className="flex justify-between">
-          {preview && (
-            <Button variant="outline" onClick={handleReset}>
+          {(preview || state.result || state.error) && (
+            <Button variant="outline" onClick={handleReset} type="button">
               Reset
             </Button>
           )}
-          {preview && <SubmitButton />}
+          {preview && !state.result && <SubmitButton />}
         </CardFooter>
       </form>
     </Card>
