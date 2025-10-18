@@ -1,3 +1,4 @@
+
 "use client";
 
 import Image from "next/image";
@@ -9,7 +10,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Button } from "../ui/button";
-import { Share2, FileText } from "lucide-react";
+import { Share2, FileText, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useMemo } from "react";
 import { documents } from "@/lib/data";
@@ -21,24 +22,26 @@ export function UserQrCode() {
   const { toast } = useToast();
   const userId = "FlowIDQ-UserID-12345";
   const [selectedDocs, setSelectedDocs] = useState<Record<string, boolean>>({});
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
 
   const selectedDocIds = useMemo(
     () => Object.keys(selectedDocs).filter((id) => selectedDocs[id]),
     [selectedDocs]
   );
 
-  const sharePayload = useMemo(() => {
+  const generateQrCode = () => {
     const data = {
       userId,
       documents: selectedDocIds,
       timestamp: Date.now(),
     };
-    return encodeURIComponent(JSON.stringify(data));
-  }, [userId, selectedDocIds]);
-
-  const shareUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${sharePayload}`;
+    const payload = encodeURIComponent(JSON.stringify(data));
+    setQrCodeUrl(`https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${payload}`);
+  };
 
   const handleShare = async () => {
+    if (!qrCodeUrl) return;
+
     const shareData = {
       title: "My FlowIDQ Code",
       text: `Sharing ${selectedDocIds.length} document(s) via FlowIDQ.`,
@@ -54,7 +57,7 @@ export function UserQrCode() {
     } catch (err) {
       // Fallback to copying to clipboard
       try {
-        await navigator.clipboard.writeText(sharePayload);
+        await navigator.clipboard.writeText(JSON.stringify({ userId, documents: selectedDocIds }));
         toast({
           title: "Copied to Clipboard",
           description: "Your sharing data has been copied.",
@@ -70,7 +73,8 @@ export function UserQrCode() {
   };
   
   const handleCheckedChange = (docId: string) => (checked: boolean) => {
-    setSelectedDocs(prev => ({ ...prev, [docId]: !!checked }))
+    setSelectedDocs(prev => ({ ...prev, [docId]: !!checked }));
+    setQrCodeUrl(null); // Reset QR code when selection changes
   }
 
   return (
@@ -82,15 +86,22 @@ export function UserQrCode() {
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col items-center gap-4">
-        <div className="p-4 bg-white rounded-lg border">
-          <Image
-            src={shareUrl}
-            alt="User QR Code"
-            width={150}
-            height={150}
-            data-ai-hint="qr code"
-            key={shareUrl} // Re-render image when url changes
-          />
+        <div className="p-4 bg-white rounded-lg border flex items-center justify-center w-[182px] h-[182px]">
+          {qrCodeUrl ? (
+            <Image
+                src={qrCodeUrl}
+                alt="User QR Code"
+                width={150}
+                height={150}
+                data-ai-hint="qr code"
+                key={qrCodeUrl} // Re-render image when url changes
+            />
+          ) : (
+             <div className="text-center text-muted-foreground text-sm flex flex-col items-center gap-2">
+                <QrCode className="h-10 w-10" />
+                <p>QR Code will appear here</p>
+             </div>
+          )}
         </div>
 
         <div className="w-full space-y-2">
@@ -112,11 +123,17 @@ export function UserQrCode() {
             </ScrollArea>
         </div>
 
-
-        <Button className="w-full" onClick={handleShare} disabled={selectedDocIds.length === 0}>
-          <Share2 className="mr-2 h-4 w-4" />
-          Share My Code
-        </Button>
+        {!qrCodeUrl ? (
+            <Button className="w-full" onClick={generateQrCode} disabled={selectedDocIds.length === 0}>
+                <QrCode className="mr-2 h-4 w-4" />
+                Generate QR Code
+            </Button>
+        ) : (
+            <Button className="w-full" onClick={handleShare}>
+                <Share2 className="mr-2 h-4 w-4" />
+                Share My Code
+            </Button>
+        )}
       </CardContent>
     </Card>
   );
