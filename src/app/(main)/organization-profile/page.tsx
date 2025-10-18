@@ -115,7 +115,7 @@ export default function OrganizationProfilePage() {
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center gap-4">
-                    <div className="p-4 bg-white rounded-lg border">
+                    <div className="p-4 bg-white rounded-lg border printable">
                          <Image
                             src={orgQrCodeUrl}
                             alt={`${orgData.name} QR Code`}
@@ -124,7 +124,7 @@ export default function OrganizationProfilePage() {
                             data-ai-hint="qr code organization"
                         />
                     </div>
-                    <Button variant="outline" className="w-full" onClick={() => window.print()}>Print QR Code</Button>
+                    <Button variant="outline" className="w-full non-printable" onClick={() => window.print()}>Print QR Code</Button>
                 </CardContent>
             </Card>
         </div>
