@@ -11,6 +11,26 @@ export const documents: Document[] = [
   { id: 'doc6', name: 'Blood Test Results', type: 'Health', uploadDate: '2023-11-05', icon: HeartPulse },
 ];
 
+export let initialQueueData = {
+  organizationName: "City Hospital",
+  nowServing: { token: 88, userName: "Alice" },
+  upNext: [
+    { token: 89, userName: "Bob" },
+    { token: 90, userName: "Charlie" },
+    { token: 91, userName: "David" },
+    { token: 92, userName: "Eve" },
+    { token: 93, userName: "Frank" },
+  ],
+  waiting: [
+    { token: 94, userName: "Grace" },
+    { token: 95, userName: "Heidi" },
+    { token: 96, userName: "Ivan" },
+    { token: 97, userName: "Judy" },
+    { token: 98, userName: "Mallory" },
+    { token: 99, userName: "Trent" },
+  ],
+};
+
 export const queues: Queue[] = [
   { id: 'q1', organization: 'City Hospital', yourToken: 105, currentToken: 88, estimatedWaitTime: 15, icon: Hospital },
   { id: 'q2', organization: 'Downtown Bank', yourToken: 42, currentToken: 30, estimatedWaitTime: 25, icon: Landmark },

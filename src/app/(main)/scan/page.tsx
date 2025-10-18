@@ -19,7 +19,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { documents as userDocuments, queues } from "@/lib/data";
+import { documents as userDocuments, initialQueueData } from "@/lib/data";
 
 export default function ScanPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -122,10 +122,14 @@ export default function ScanPage() {
 
     if (scannedData?.includes('queue_enabled')) {
       const orgName = scannedData.split(':')[1].replace('_', ' ');
-      const queue = queues.find(q => q.organization === orgName);
-      if (queue) {
-        const newToken = queue.yourToken + Math.floor(Math.random() * 5) + 1; // Simulate new token
-        // Here you would typically update your backend/state management
+      
+      if(initialQueueData.organizationName === orgName) {
+        const lastToken = initialQueueData.waiting[initialQueueData.waiting.length - 1]?.token || initialQueueData.upNext[initialQueueData.upNext.length - 1]?.token || initialQueueData.nowServing.token;
+        const newToken = lastToken + 1;
+        
+        // This is a mock implementation. In a real app, this would be an API call.
+        initialQueueData.waiting.push({ token: newToken, userName: 'New User' });
+
         setTimeout(() => {
           toast({
             title: "Queue Joined!",

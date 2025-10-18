@@ -22,27 +22,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Bell, UserCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-// Mock data representing the queue from an organization's perspective
-const initialQueueData = {
-  organizationName: "City Hospital",
-  nowServing: { token: 88, userName: "Alice" },
-  upNext: [
-    { token: 89, userName: "Bob" },
-    { token: 90, userName: "Charlie" },
-    { token: 91, userName: "David" },
-    { token: 92, userName: "Eve" },
-    { token: 93, userName: "Frank" },
-  ],
-  waiting: [
-    { token: 94, userName: "Grace" },
-    { token: 95, userName: "Heidi" },
-    { token: 96, userName: "Ivan" },
-    { token: 97, userName: "Judy" },
-    { token: 98, userName: "Mallory" },
-    { token: 99, userName: "Trent" },
-  ],
-};
+import { initialQueueData } from "@/lib/data";
 
 export default function OrganizationQueuePage() {
   const [queueData, setQueueData] = useState(initialQueueData);
