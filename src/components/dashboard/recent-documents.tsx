@@ -1,3 +1,6 @@
+
+"use client";
+
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -17,9 +20,17 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { documents } from "@/lib/data";
+import { getDocuments } from "@/lib/data";
+import { useState, useEffect } from "react";
+import type { Document } from "@/lib/types";
 
 export function RecentDocuments() {
+  const [documents, setDocuments] = useState<Document[]>([]);
+
+  useEffect(() => {
+    setDocuments(getDocuments());
+  }, []);
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center">
@@ -46,7 +57,7 @@ export function RecentDocuments() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {documents.slice(0, 4).map((doc) => (
+            {documents.slice(-4).reverse().map((doc) => (
               <TableRow key={doc.id}>
                 <TableCell>
                   <div className="font-medium">{doc.name}</div>

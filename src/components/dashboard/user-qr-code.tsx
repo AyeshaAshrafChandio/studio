@@ -12,17 +12,23 @@ import {
 import { Button } from "../ui/button";
 import { Share2, FileText, QrCode } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useMemo } from "react";
-import { documents } from "@/lib/data";
+import { useState, useMemo, useEffect } from "react";
+import { getDocuments } from "@/lib/data";
 import { Checkbox } from "../ui/checkbox";
 import { Label } from "../ui/label";
 import { ScrollArea } from "../ui/scroll-area";
+import type { Document } from "@/lib/types";
 
 export function UserQrCode() {
   const { toast } = useToast();
   const userId = "FlowIDQ-UserID-12345";
+  const [documents, setDocuments] = useState<Document[]>([]);
   const [selectedDocs, setSelectedDocs] = useState<Record<string, boolean>>({});
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDocuments(getDocuments());
+  }, []);
 
   const selectedDocIds = useMemo(
     () => Object.keys(selectedDocs).filter((id) => selectedDocs[id]),

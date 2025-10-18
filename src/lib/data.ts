@@ -2,7 +2,7 @@
 import type { Document, Queue, SharingLog, UserProfile } from "@/lib/types";
 import { FileText, HeartPulse, Briefcase, GraduationCap, Building, Landmark, Hospital } from "lucide-react";
 
-export const documents: Document[] = [
+export const initialDocuments: Document[] = [
   { id: 'doc1', name: 'National ID Card', type: 'Personal', uploadDate: '2023-10-15', icon: FileText },
   { id: 'doc2', name: 'Bachelor\'s Degree', type: 'Education', uploadDate: '2023-09-20', icon: GraduationCap },
   { id: 'doc3', name: 'Health Insurance', type: 'Health', uploadDate: '2023-11-01', icon: HeartPulse },
@@ -10,6 +10,36 @@ export const documents: Document[] = [
   { id: 'doc5', name: 'Passport', type: 'Personal', uploadDate: '2023-10-28', icon: FileText },
   { id: 'doc6', name: 'Blood Test Results', type: 'Health', uploadDate: '2023-11-05', icon: HeartPulse },
 ];
+
+const DOCS_STORAGE_KEY = 'flowidq_documents';
+
+// Helper to get documents from localStorage or initial data
+export const getDocuments = (): Document[] => {
+  if (typeof window === 'undefined') {
+    return initialDocuments;
+  }
+  const storedDocs = localStorage.getItem(DOCS_STORAGE_KEY);
+  return storedDocs ? JSON.parse(storedDocs).map((doc: any) => ({...doc, icon: getDocumentTypeIcon(doc.type)})) : initialDocuments;
+};
+
+// Helper to add a new document to localStorage
+export const addDocument = (newDoc: Document) => {
+  if (typeof window === 'undefined') return;
+  const currentDocs = getDocuments();
+  const updatedDocs = [...currentDocs, newDoc];
+  localStorage.setItem(DOCS_STORAGE_KEY, JSON.stringify(updatedDocs));
+};
+
+export const getDocumentTypeIcon = (type: Document['type']) => {
+    switch (type) {
+        case 'Personal': return FileText;
+        case 'Education': return GraduationCap;
+        case 'Health': return HeartPulse;
+        case 'Official': return Briefcase;
+        default: return FileText;
+    }
+}
+
 
 export let initialQueueData = {
   organizationName: "City Hospital",

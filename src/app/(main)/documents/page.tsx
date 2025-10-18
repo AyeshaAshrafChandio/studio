@@ -1,3 +1,7 @@
+
+"use client";
+
+import { useState, useEffect } from "react";
 import {
   Card,
   CardContent,
@@ -20,7 +24,8 @@ import {
   Trash2,
   Eye,
 } from "lucide-react";
-import { documents } from "@/lib/data";
+import { getDocuments } from "@/lib/data";
+import type { Document } from "@/lib/types";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -29,7 +34,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 export default function DocumentsPage() {
+  const [documents, setDocuments] = useState<Document[]>([]);
   const categories = ["All", "Personal", "Education", "Health", "Official"];
+
+  useEffect(() => {
+    setDocuments(getDocuments());
+  }, []);
+
 
   const getFilteredDocuments = (category: string) => {
     if (category === "All") return documents;

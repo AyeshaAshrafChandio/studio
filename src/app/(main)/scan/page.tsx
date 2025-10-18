@@ -19,7 +19,8 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { documents as userDocuments, initialQueueData } from "@/lib/data";
+import { getDocuments, initialQueueData } from "@/lib/data";
+import type { Document } from "@/lib/types";
 
 export default function ScanPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -29,10 +30,15 @@ export default function ScanPage() {
   const [selectedDocs, setSelectedDocs] = useState<Record<string, boolean>>({});
   const [verificationMethod, setVerificationMethod] = useState<'otp' | 'password' | null>(null);
   const [shareTime, setShareTime] = useState<Date | null>(null);
+  const [userDocuments, setUserDocuments] = useState<Document[]>([]);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setUserDocuments(getDocuments());
+  }, []);
 
   const stopCamera = () => {
     if (streamRef.current) {
