@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,17 @@ export default function OrganizationProfilePage() {
   const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
+  const getLocalStorageKey = () => `qrCodeUrl_${orgData.id}`;
+
+  useEffect(() => {
+    // On component mount, check if a QR code URL is already saved in localStorage.
+    const savedQrUrl = localStorage.getItem(getLocalStorageKey());
+    if (savedQrUrl) {
+      setQrCodeUrl(savedQrUrl);
+    }
+  }, [orgData.id]);
+
+
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
@@ -45,13 +56,15 @@ export default function OrganizationProfilePage() {
       description: "Your organization's information has been saved.",
     });
      // Reset QR code if data that might affect it has changed
-    setQrCodeUrl(null);
+     localStorage.removeItem(getLocalStorageKey());
+     setQrCodeUrl(null);
   };
 
   const handleGenerateQrCode = () => {
     const orgQrData = `orgId:${orgData.id}:queue_enabled`;
     const url = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(orgQrData)}`;
     setQrCodeUrl(url);
+    localStorage.setItem(getLocalStorageKey(), url); // Save to localStorage
     toast({
       title: "QR Code Generated",
       description: "You can now save the QR code image.",
