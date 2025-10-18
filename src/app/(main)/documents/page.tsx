@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -53,7 +54,9 @@ export default function DocumentsPage() {
         title="My Documents"
         subtitle="Manage and organize your uploaded documents."
       >
-        <Button>Upload New</Button>
+        <Button asChild>
+          <Link href="/upload">Upload New</Link>
+        </Button>
       </PageHeader>
       <Tabs defaultValue="All" className="flex-1">
         <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 mb-4">
