@@ -39,7 +39,7 @@ export default function SettingsPage() {
         subtitle="Manage your account settings and preferences."
       />
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3">
           <TabsTrigger value="profile">Profile</TabsTrigger>
           <TabsTrigger value="security">Security</TabsTrigger>
           <TabsTrigger value="logs">Sharing Logs</TabsTrigger>
@@ -103,8 +103,8 @@ export default function SettingsPage() {
                 <TableHeader>
                     <TableRow>
                     <TableHead>Document</TableHead>
-                    <TableHead>Shared With</TableHead>
-                    <TableHead>Date</TableHead>
+                    <TableHead className="hidden sm:table-cell">Shared With</TableHead>
+                    <TableHead className="hidden md:table-cell">Date</TableHead>
                     <TableHead className="text-right">Status</TableHead>
                     </TableRow>
                 </TableHeader>
@@ -112,8 +112,8 @@ export default function SettingsPage() {
                     {sharingLogs.map((log) => (
                     <TableRow key={log.id}>
                         <TableCell className="font-medium">{log.documentName}</TableCell>
-                        <TableCell>{log.sharedWith}</TableCell>
-                        <TableCell>{log.date}</TableCell>
+                        <TableCell className="hidden sm:table-cell">{log.sharedWith}</TableCell>
+                        <TableCell className="hidden md:table-cell">{log.date}</TableCell>
                         <TableCell className="text-right">
                             <Badge variant={log.status === 'Denied' ? 'destructive' : log.status === 'Pending' ? 'secondary' : 'default'}
                                 className={cn(log.status === 'Shared' && 'bg-green-500/80 text-white')}

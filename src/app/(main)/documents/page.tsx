@@ -45,7 +45,7 @@ export default function DocumentsPage() {
         <Button>Upload New</Button>
       </PageHeader>
       <Tabs defaultValue="All" className="flex-1">
-        <TabsList className="grid w-full grid-cols-3 md:grid-cols-5 mb-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 md:grid-cols-5 mb-4">
           {categories.map((cat) => (
             <TabsTrigger key={cat} value={cat}>
               {cat}
@@ -55,7 +55,7 @@ export default function DocumentsPage() {
 
         {categories.map((cat) => (
           <TabsContent key={cat} value={cat}>
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
               {getFilteredDocuments(cat).map((doc) => (
                 <Card key={doc.id}>
                   <CardHeader className="flex flex-row items-start justify-between">
