@@ -1,5 +1,5 @@
 import { Bell } from "lucide-react";
-
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -32,8 +32,8 @@ export function AppSidebar() {
               </CardDescription>
             </CardHeader>
             <CardContent className="p-2 pt-0 md:p-4 md:pt-0">
-              <Button size="sm" className="w-full">
-                Contact Support
+              <Button size="sm" className="w-full" asChild>
+                <Link href="/support">Contact Support</Link>
               </Button>
             </CardContent>
           </Card>

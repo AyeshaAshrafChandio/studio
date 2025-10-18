@@ -12,6 +12,7 @@ import {
   Settings,
   Badge,
   UserCircle,
+  LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -23,6 +24,7 @@ const navItems = [
   { href: "/queues", icon: Users, label: "Queue Tracker", badge: "3" },
   { href: "/profile", icon: UserCircle, label: "Profile" },
   { href: "/settings", icon: Settings, label: "Settings" },
+  { href: "/support", icon: LifeBuoy, label: "Support" },
 ];
 
 type AppSidebarNavProps = {
