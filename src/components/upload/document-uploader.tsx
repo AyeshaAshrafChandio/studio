@@ -1,13 +1,13 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useFormStatus } from "react-dom";
 import { handleDocumentUpload } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { UploadCloud, FileCheck2, Loader2, AlertCircle } from "lucide-react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useActionState } from "react";
 import Image from "next/image";
 import { Progress } from "../ui/progress";
 
@@ -30,7 +30,7 @@ function SubmitButton() {
 }
 
 export function DocumentUploader() {
-  const [state, formAction] = useFormState(handleDocumentUpload, initialState);
+  const [state, formAction] = useActionState(handleDocumentUpload, initialState);
   const [preview, setPreview] = useState<string | null>(null);
   const [fileName, setFileName] = useState<string>("");
   const hiddenInputRef = useRef<HTMLInputElement>(null);
