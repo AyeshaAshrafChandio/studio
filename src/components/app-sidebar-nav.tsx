@@ -13,6 +13,7 @@ import {
   Badge,
   UserCircle,
   LifeBuoy,
+  Building,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ const navItems = [
   { href: "/upload", icon: UploadCloud, label: "Upload Document" },
   { href: "/scan", icon: QrCode, label: "Scan QR" },
   { href: "/queues", icon: Users, label: "Queue Tracker", badge: "3" },
+  { href: "/organization-queue", icon: Building, label: "Org Queue" },
   { href: "/profile", icon: UserCircle, label: "Profile" },
   { href: "/settings", icon: Settings, label: "Settings" },
   { href: "/support", icon: LifeBuoy, label: "Support" },
