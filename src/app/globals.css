@@ -8,19 +8,19 @@ body {
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 216 25% 98%; /* soft white #F9FAFB */
+    --foreground: 222 47% 11%; /* dark navy #0F172A */
     --card: 0 0% 100%;
     --card-foreground: 222 47% 11%;
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
-    --primary: 222 83% 52%;
+    --primary: 223 64% 32%; /* deep tech blue #1E3A8A */
     --primary-foreground: 0 0% 98%;
-    --secondary: 210 40% 96.1%;
+    --secondary: 215 25% 90%; /* silver #E2E8F0 */
     --secondary-foreground: 222 47% 11%;
-    --muted: 210 40% 96.1%;
+    --muted: 215 25% 90%; /* silver #E2E8F0 */
     --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 200 95% 60%;
+    --accent: 200 92% 60%; /* electric cyan #38BDF8 */
     --accent-foreground: 222 47% 11%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
