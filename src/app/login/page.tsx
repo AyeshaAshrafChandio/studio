@@ -11,6 +11,8 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Logo } from "@/components/logo";
+import { redirect } from 'next/navigation';
+
 
 export default function LoginPage() {
   return (
@@ -48,8 +50,8 @@ export default function LoginPage() {
               </div>
               <Input id="password" type="password" required />
             </div>
-            <Button type="submit" className="w-full">
-              Login
+            <Button type="submit" className="w-full" asChild>
+              <Link href="/dashboard">Login</Link>
             </Button>
             <Button variant="outline" className="w-full">
               Login with Google
