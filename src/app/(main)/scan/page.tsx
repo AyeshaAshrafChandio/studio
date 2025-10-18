@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
-import { Camera, HelpCircle, VideoOff, Loader2, ScanLine, FileText } from "lucide-react";
+import { Camera, HelpCircle, VideoOff, Loader2, ScanLine, FileText, Clock, KeyRound, MessageSquareKey } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -33,6 +33,8 @@ export default function ScanPage() {
   const [isScanning, setIsScanning] = useState(false);
   const [cameraOn, setCameraOn] = useState(false);
   const [selectedDocs, setSelectedDocs] = useState<Record<string, boolean>>({});
+  const [verificationMethod, setVerificationMethod] = useState<'otp' | 'password' | null>(null);
+  const [shareTime, setShareTime] = useState<Date | null>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -104,6 +106,7 @@ export default function ScanPage() {
       scanTimeout = setTimeout(() => {
         setIsScanning(false);
         setScannedData("orgId:City_Hospital_456");
+        setShareTime(new Date());
         toast({
           title: "Scan complete!",
           description: "Processing your data...",
@@ -123,11 +126,13 @@ export default function ScanPage() {
     });
     setScannedData(null);
     setSelectedDocs({});
+    setVerificationMethod(null);
   };
 
   const handleCloseDialog = () => {
     setScannedData(null);
     setSelectedDocs({});
+    setVerificationMethod(null);
   };
   
   const handleScanAgain = () => {
@@ -215,11 +220,33 @@ export default function ScanPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="grid gap-6 py-4">
-            <div className="grid gap-3">
-              <Label htmlFor="otp">Verification Code</Label>
-              <Input id="otp" type="text" placeholder="Enter OTP or Password" />
-              <p className="text-xs text-muted-foreground">An OTP has been sent to your registered number.</p>
+            <div className="grid gap-4">
+                <Label>Verification Method</Label>
+                {!verificationMethod ? (
+                    <div className="grid grid-cols-2 gap-4">
+                        <Button variant="outline" onClick={() => setVerificationMethod('otp')}>
+                            <MessageSquareKey className="mr-2 h-4 w-4"/>
+                            Generate OTP
+                        </Button>
+                         <Button variant="outline" onClick={() => setVerificationMethod('password')}>
+                            <KeyRound className="mr-2 h-4 w-4"/>
+                            Use Password
+                        </Button>
+                    </div>
+                ) : verificationMethod === 'otp' ? (
+                     <div className="grid gap-3">
+                        <Label htmlFor="otp">One-Time Password</Label>
+                        <Input id="otp" type="text" placeholder="Enter OTP" />
+                        <p className="text-xs text-muted-foreground">An OTP has been sent to your registered number.</p>
+                    </div>
+                ) : (
+                     <div className="grid gap-3">
+                        <Label htmlFor="password">Password</Label>
+                        <Input id="password" type="password" placeholder="Enter your password" />
+                    </div>
+                )}
             </div>
+            
             <div className="grid gap-4">
                 <h3 className="font-medium">Select Documents to Share:</h3>
                 <div className="space-y-3 rounded-md border p-4 max-h-48 overflow-y-auto">
@@ -238,12 +265,19 @@ export default function ScanPage() {
                     ))}
                 </div>
             </div>
+
+            {shareTime && (
+                <div className="flex items-center justify-center text-sm text-muted-foreground gap-2">
+                    <Clock className="h-4 w-4"/>
+                    <span>Sharing at: {shareTime.toLocaleString()}</span>
+                </div>
+            )}
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseDialog}>
               Cancel
             </Button>
-            <Button onClick={handleShare} disabled={Object.values(selectedDocs).every(v => !v)}>
+            <Button onClick={handleShare} disabled={Object.values(selectedDocs).every(v => !v) || !verificationMethod}>
               Share Securely
             </Button>
           </DialogFooter>
