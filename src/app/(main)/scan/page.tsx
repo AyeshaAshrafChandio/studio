@@ -25,53 +25,55 @@ export default function ScanPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const { toast } = useToast();
-  
+  const [cameraOn, setCameraOn] = useState(false);
+
   const stopCamera = () => {
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((track) => track.stop());
       streamRef.current = null;
-      if(videoRef.current) {
+      if (videoRef.current) {
         videoRef.current.srcObject = null;
       }
+      setCameraOn(false);
     }
   };
 
   const startCamera = async () => {
-      if (streamRef.current) return;
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Unsupported Browser",
-          description: "Your browser does not support camera access.",
-        });
-        return;
+    if (streamRef.current) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setHasCameraPermission(false);
+      toast({
+        variant: "destructive",
+        title: "Unsupported Browser",
+        description: "Your browser does not support camera access.",
+      });
+      return;
+    }
+    try {
+      setHasCameraPermission(null);
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: "environment" },
+      });
+      streamRef.current = stream;
+      setHasCameraPermission(true);
+      setCameraOn(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
       }
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: "environment" },
-        });
-        streamRef.current = stream;
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-        setIsScanning(true);
-      } catch (error) {
-        console.error("Error accessing camera:", error);
-        setHasCameraPermission(false);
-        toast({
-          variant: "destructive",
-          title: "Camera Access Denied",
-          description:
-            "Please enable camera permissions in your browser settings.",
-        });
-      }
+      setIsScanning(true);
+    } catch (error) {
+      console.error("Error accessing camera:", error);
+      setHasCameraPermission(false);
+      toast({
+        variant: "destructive",
+        title: "Camera Access Denied",
+        description:
+          "Please enable camera permissions in your browser settings.",
+      });
+    }
   };
 
   useEffect(() => {
-    startCamera();
-    
     // Cleanup on component unmount
     return () => {
       stopCamera();
@@ -87,9 +89,9 @@ export default function ScanPage() {
         setIsScanning(false);
         setScannedData("orgId:XYZ_Hospital_123");
         toast({
-            title: "QR Code Detected!",
-            description: "Processing your data...",
-        })
+          title: "QR Code Detected!",
+          description: "Processing your data...",
+        });
         setTimeout(() => stopCamera(), 500); // Turn off camera shortly after scan
       }, 3000); // Simulate a 3-second scan
     }
@@ -108,11 +110,11 @@ export default function ScanPage() {
   const handleCloseDialog = () => {
     setScannedData(null);
   };
-  
+
   const handleScanAgain = () => {
     setScannedData(null);
     startCamera();
-  }
+  };
 
   return (
     <>
@@ -124,7 +126,7 @@ export default function ScanPage() {
         <Card className="w-full max-w-md">
           <CardContent className="p-6 flex flex-col items-center gap-6">
             <div className="w-full aspect-square bg-muted rounded-lg flex items-center justify-center overflow-hidden relative">
-              {hasCameraPermission === true ? (
+              {cameraOn ? (
                 <>
                   <video
                     ref={videoRef}
@@ -140,15 +142,25 @@ export default function ScanPage() {
                     </div>
                   )}
                   {scannedData && !isScanning && (
-                     <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
-                        <p className="text-white font-semibold text-lg">Scan Complete!</p>
+                    <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/60">
+                      <p className="text-white font-semibold text-lg">
+                        Scan Complete!
+                      </p>
                     </div>
                   )}
                 </>
               ) : (
                 <div className="flex flex-col items-center text-muted-foreground/50">
-                   {hasCameraPermission === null ? <Loader2 className="h-24 w-24 animate-spin"/> : <VideoOff className="h-24 w-24" />}
-                   <p className="mt-2">{hasCameraPermission === null ? 'Requesting Camera...' : 'Camera is off'}</p>
+                  {hasCameraPermission === null && isScanning ? (
+                    <Loader2 className="h-24 w-24 animate-spin" />
+                  ) : (
+                    <VideoOff className="h-24 w-24" />
+                  )}
+                  <p className="mt-2">
+                    {hasCameraPermission === null && isScanning
+                      ? "Requesting Camera..."
+                      : "Camera is off"}
+                  </p>
                 </div>
               )}
             </div>
@@ -165,22 +177,29 @@ export default function ScanPage() {
             )}
 
             {scannedData ? (
-                 <Button onClick={handleScanAgain} className="w-full">
-                    <Camera className="mr-2 h-5 w-5" />
-                    Scan Again
-                </Button>
+              <Button onClick={handleScanAgain} className="w-full">
+                <Camera className="mr-2 h-5 w-5" />
+                Scan Again
+              </Button>
+            ) : cameraOn ? (
+              <Button variant="outline" className="w-full" disabled>
+                <HelpCircle className="mr-2 h-5 w-5" />
+                Position the QR code in the frame
+              </Button>
             ) : (
-                <Button variant="outline" className="w-full" disabled>
-                    <HelpCircle className="mr-2 h-5 w-5" />
-                    Position the QR code in the frame
-                </Button>
+               <Button onClick={startCamera} className="w-full">
+                <Camera className="mr-2 h-5 w-5" />
+                Start Scan
+              </Button>
             )}
-
           </CardContent>
         </Card>
       </div>
 
-      <Dialog open={!!scannedData} onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}>
+      <Dialog
+        open={!!scannedData}
+        onOpenChange={(isOpen) => !isOpen && handleCloseDialog()}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Connect with Organization</DialogTitle>
@@ -190,7 +209,9 @@ export default function ScanPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="py-4 px-2 bg-muted rounded-md">
-            <p className="text-sm font-mono text-muted-foreground break-all">{scannedData}</p>
+            <p className="text-sm font-mono text-muted-foreground break-all">
+              {scannedData}
+            </p>
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={handleCloseDialog}>
