@@ -17,13 +17,13 @@ const MessageSchema = z.object({
   content: z.string(),
 });
 
-export const SupportQuestionInputSchema = z.object({
+const SupportQuestionInputSchema = z.object({
   messages: z.array(MessageSchema).describe('The history of the conversation.'),
 });
 export type SupportQuestionInput = z.infer<typeof SupportQuestionInputSchema>;
 
-export const SupportQuestionOutputSchema = z.object({
-  response: z.string().describe('The AI assistant\'s response to the user\'s question.'),
+const SupportQuestionOutputSchema = z.object({
+  response: z.string().describe("The AI assistant's response to the user's question."),
 });
 export type SupportQuestionOutput = z.infer<typeof SupportQuestionOutputSchema>;
 
