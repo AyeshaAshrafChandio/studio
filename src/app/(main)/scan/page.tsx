@@ -19,13 +19,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-
-// Mock data, to be replaced with data from Firestore
-const userDocuments = [
-  { id: "doc1", name: "National ID Card" },
-  { id: "doc2", name: "Bachelor's Degree" },
-  { id: "doc3", name: "Health Insurance" },
-];
+import { documents as userDocuments, queues } from "@/lib/data";
 
 export default function ScanPage() {
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
@@ -105,7 +99,7 @@ export default function ScanPage() {
       });
       scanTimeout = setTimeout(() => {
         setIsScanning(false);
-        setScannedData("orgId:City_Hospital_456");
+        setScannedData("orgId:City_Hospital:queue_enabled"); // Example data with queue info
         setShareTime(new Date());
         toast({
           title: "Scan complete!",
@@ -120,10 +114,28 @@ export default function ScanPage() {
   const handleShare = () => {
     const docsToShare = Object.keys(selectedDocs).filter(id => selectedDocs[id]);
     console.log("Sharing documents:", docsToShare, "with:", scannedData);
+    
     toast({
       title: "Data Shared Successfully",
-      description: `Selected documents have been securely shared with the organization.`,
+      description: `Selected documents have been securely shared.`,
     });
+
+    if (scannedData?.includes('queue_enabled')) {
+      const orgName = scannedData.split(':')[1].replace('_', ' ');
+      const queue = queues.find(q => q.organization === orgName);
+      if (queue) {
+        const newToken = queue.yourToken + Math.floor(Math.random() * 5) + 1; // Simulate new token
+        // Here you would typically update your backend/state management
+        setTimeout(() => {
+          toast({
+            title: "Queue Joined!",
+            description: `You've joined the queue for ${orgName}. Your token is ${newToken}.`,
+          });
+        }, 1000);
+      }
+    }
+
+
     setScannedData(null);
     setSelectedDocs({});
     setVerificationMethod(null);
@@ -286,7 +298,3 @@ export default function ScanPage() {
     </>
   );
 }
-
-    
-
-    
