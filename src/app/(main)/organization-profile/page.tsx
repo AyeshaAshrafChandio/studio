@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Building, QrCode } from "lucide-react";
+import { Building, QrCode, Download } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 const initialOrgData = {
@@ -54,9 +54,36 @@ export default function OrganizationProfilePage() {
     setQrCodeUrl(url);
     toast({
       title: "QR Code Generated",
-      description: "You can now print or save the QR code.",
+      description: "You can now save the QR code image.",
     });
   }
+
+  const handleSaveQrCode = async () => {
+    if (!qrCodeUrl) return;
+
+    try {
+      // The QR code URL from qrserver.com might be CORS protected,
+      // which prevents direct fetching from the browser.
+      // A common workaround is to use a server-side proxy, but for this
+      // client-side implementation, we'll create a link and trigger a download.
+      const link = document.createElement('a');
+      link.href = qrCodeUrl;
+      // The 'download' attribute suggests a filename to the browser.
+      // For this to work for cross-origin URLs, the server providing the image
+      // must include a 'Content-Disposition: attachment' header, which qrserver.com does.
+      link.download = `${orgData.name.replace(/\s+/g, '_')}-qr-code.png`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+        console.error("Error saving QR code:", error);
+        toast({
+            variant: "destructive",
+            title: "Save Failed",
+            description: "Could not save the QR code. Please try right-clicking to save.",
+        });
+    }
+  };
 
 
   return (
@@ -146,9 +173,12 @@ export default function OrganizationProfilePage() {
                         </Button>
                     ) : (
                         <div className="w-full space-y-2 non-printable">
-                            <Button variant="outline" className="w-full" onClick={() => window.print()}>Print QR Code</Button>
+                            <Button className="w-full" onClick={handleSaveQrCode}>
+                                <Download className="mr-2 h-4 w-4" />
+                                Save QR Code
+                            </Button>
                              <p className="text-xs text-center text-muted-foreground">
-                                To save, right-click the QR code and choose 'Save image as...'.
+                                You can also right-click the image to save.
                             </p>
                         </div>
                     )}
