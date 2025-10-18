@@ -27,6 +27,7 @@ const initialOrgData = {
 export default function OrganizationProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [orgData, setOrgData] = useState(initialOrgData);
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleInputChange = (
@@ -43,10 +44,19 @@ export default function OrganizationProfilePage() {
       title: "Profile Updated",
       description: "Your organization's information has been saved.",
     });
+     // Reset QR code if data that might affect it has changed
+    setQrCodeUrl(null);
   };
 
-  const orgQrData = `orgId:${orgData.id}:queue_enabled`;
-  const orgQrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(orgQrData)}`;
+  const handleGenerateQrCode = () => {
+    const orgQrData = `orgId:${orgData.id}:queue_enabled`;
+    const url = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(orgQrData)}`;
+    setQrCodeUrl(url);
+    toast({
+      title: "QR Code Generated",
+      description: "You can now print the QR code.",
+    });
+  }
 
 
   return (
@@ -111,20 +121,32 @@ export default function OrganizationProfilePage() {
                         <span>Queue QR Code</span>
                     </CardTitle>
                     <CardDescription>
-                        Users can scan this code to join your queue.
+                        Generate and print a QR code for users to join your queue.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center gap-4">
-                    <div className="p-4 bg-white rounded-lg border printable">
-                         <Image
-                            src={orgQrCodeUrl}
-                            alt={`${orgData.name} QR Code`}
-                            width={200}
-                            height={200}
-                            data-ai-hint="qr code organization"
-                        />
+                    <div className="p-4 bg-white rounded-lg border printable flex items-center justify-center h-[232px] w-[232px]">
+                         {qrCodeUrl ? (
+                            <Image
+                                src={qrCodeUrl}
+                                alt={`${orgData.name} QR Code`}
+                                width={200}
+                                height={200}
+                                data-ai-hint="qr code organization"
+                            />
+                         ) : (
+                            <div className="text-center text-muted-foreground p-4">
+                                <p>Click the button below to generate your QR code.</p>
+                            </div>
+                         )}
                     </div>
-                    <Button variant="outline" className="w-full non-printable" onClick={() => window.print()}>Print QR Code</Button>
+                    {!qrCodeUrl ? (
+                        <Button onClick={handleGenerateQrCode} className="w-full non-printable">
+                            Generate QR Code
+                        </Button>
+                    ) : (
+                        <Button variant="outline" className="w-full non-printable" onClick={() => window.print()}>Print QR Code</Button>
+                    )}
                 </CardContent>
             </Card>
         </div>
