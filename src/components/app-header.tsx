@@ -50,7 +50,7 @@ export function AppHeader() {
         <SheetContent side="left" className="flex flex-col">
           <nav className="grid gap-2 text-lg font-medium">
             <Link
-              href="#"
+              href="/dashboard"
               className="flex items-center gap-2 text-lg font-semibold mb-4"
             >
               <Logo />
