@@ -54,7 +54,7 @@ export default function OrganizationProfilePage() {
     setQrCodeUrl(url);
     toast({
       title: "QR Code Generated",
-      description: "You can now print the QR code.",
+      description: "You can now print or save the QR code.",
     });
   }
 
@@ -121,7 +121,7 @@ export default function OrganizationProfilePage() {
                         <span>Queue QR Code</span>
                     </CardTitle>
                     <CardDescription>
-                        Generate and print a QR code for users to join your queue.
+                        Generate a QR code for users to join your queue.
                     </CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center justify-center gap-4">
@@ -145,7 +145,12 @@ export default function OrganizationProfilePage() {
                             Generate QR Code
                         </Button>
                     ) : (
-                        <Button variant="outline" className="w-full non-printable" onClick={() => window.print()}>Print QR Code</Button>
+                        <div className="w-full space-y-2 non-printable">
+                            <Button variant="outline" className="w-full" onClick={() => window.print()}>Print QR Code</Button>
+                             <p className="text-xs text-center text-muted-foreground">
+                                To save, right-click the QR code and choose 'Save image as...'.
+                            </p>
+                        </div>
                     )}
                 </CardContent>
             </Card>
