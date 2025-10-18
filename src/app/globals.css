@@ -9,9 +9,9 @@ body {
 @layer base {
   :root {
     --background: 216 25% 98%; /* soft white #F9FAFB */
-    --foreground: 222 47% 11%; /* dark navy #0F172A */
+    --foreground: 215 14% 27%; /* body text #334155 */
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 222 47% 11%; /* heading text #0F172A */
     --popover: 0 0% 100%;
     --popover-foreground: 222 47% 11%;
     --primary: 223 64% 32%; /* deep tech blue #1E3A8A */
@@ -36,7 +36,7 @@ body {
   }
   .dark {
     --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
+    --foreground: 215 14% 80%;
     --card: 222 47% 11%;
     --card-foreground: 210 40% 98%;
     --popover: 222 47% 11%;
