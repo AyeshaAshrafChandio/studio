@@ -1,26 +1,14 @@
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Bell,
   CircleUser,
-  Home,
-  LineChart,
   Menu,
-  Package,
-  Package2,
   Search,
-  ShoppingCart,
-  Users,
 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -33,8 +21,23 @@ import { Input } from "@/components/ui/input";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { AppSidebarNav } from "./app-sidebar-nav";
 import { Logo } from "./logo";
+import { useAuth } from "@/firebase";
+import { signOut } from "firebase/auth";
 
 export function AppHeader() {
+  const auth = useAuth();
+  const router = useRouter();
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth);
+      router.push("/login");
+    } catch (error) {
+      console.error("Logout Error:", error);
+      // Optionally show a toast notification on error
+    }
+  };
+
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-card px-4 lg:h-[60px] lg:px-6">
       <Sheet>
@@ -87,8 +90,8 @@ export function AppHeader() {
             <Link href="/support">Support</Link>
           </DropdownMenuItem>
           <DropdownMenuSeparator />
-          <DropdownMenuItem asChild>
-             <Link href="/login">Logout</Link>
+          <DropdownMenuItem onClick={handleLogout} className="cursor-pointer">
+             Logout
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
