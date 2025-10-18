@@ -34,6 +34,7 @@ const userNavItems = [
     { href: "/queues", icon: Users, label: "Queue Tracker", badge: "3" },
     { href: "/profile", icon: UserCircle, label: "Profile" },
     { href: "/settings", icon: Settings, label: "Settings" },
+    { href: "/user-guide", icon: Info, label: "User Guide" },
 ];
 
 const orgNavItems = [
