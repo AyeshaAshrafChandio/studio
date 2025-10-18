@@ -56,8 +56,10 @@ export default function OrganizationProfilePage() {
       description: "Your organization's information has been saved.",
     });
      // Reset QR code if data that might affect it has changed
-     localStorage.removeItem(getLocalStorageKey());
-     setQrCodeUrl(null);
+     if (localStorage.getItem(getLocalStorageKey())) {
+        localStorage.removeItem(getLocalStorageKey());
+        setQrCodeUrl(null);
+     }
   };
 
   const handleGenerateQrCode = () => {
@@ -75,19 +77,28 @@ export default function OrganizationProfilePage() {
     if (!qrCodeUrl) return;
 
     try {
-      // The QR code URL from qrserver.com might be CORS protected,
-      // which prevents direct fetching from the browser.
-      // A common workaround is to use a server-side proxy, but for this
-      // client-side implementation, we'll create a link and trigger a download.
+      // Fetch the image data from the cross-origin URL.
+      // This requires a proxy if the server doesn't allow CORS, but qrserver.com is permissive.
+      const response = await fetch(qrCodeUrl);
+      if (!response.ok) {
+        throw new Error('Network response was not ok.');
+      }
+      const blob = await response.blob();
+
+      // Create a temporary URL for the blob data
+      const objectUrl = window.URL.createObjectURL(blob);
+
+      // Create a link element, set its href and download attributes, and click it
       const link = document.createElement('a');
-      link.href = qrCodeUrl;
-      // The 'download' attribute suggests a filename to the browser.
-      // For this to work for cross-origin URLs, the server providing the image
-      // must include a 'Content-Disposition: attachment' header, which qrserver.com does.
+      link.href = objectUrl;
       link.download = `${orgData.name.replace(/\s+/g, '_')}-qr-code.png`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+
+      // Clean up the temporary URL
+      window.URL.revokeObjectURL(objectUrl);
+
     } catch (error) {
         console.error("Error saving QR code:", error);
         toast({
