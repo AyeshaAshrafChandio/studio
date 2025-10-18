@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -10,6 +11,7 @@ import {
   Users,
   Settings,
   Badge,
+  UserCircle,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +21,7 @@ const navItems = [
   { href: "/upload", icon: UploadCloud, label: "Upload Document" },
   { href: "/scan", icon: QrCode, label: "Scan QR" },
   { href: "/queues", icon: Users, label: "Queue Tracker", badge: "3" },
+  { href: "/profile", icon: UserCircle, label: "Profile" },
   { href: "/settings", icon: Settings, label: "Settings" },
 ];
 

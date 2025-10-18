@@ -1,4 +1,5 @@
-import type { Document, Queue, SharingLog } from "@/lib/types";
+
+import type { Document, Queue, SharingLog, UserProfile } from "@/lib/types";
 import { FileText, HeartPulse, Briefcase, GraduationCap, Building, Landmark, Hospital } from "lucide-react";
 
 export const documents: Document[] = [
@@ -22,3 +23,40 @@ export const sharingLogs: SharingLog[] = [
     { id: 'log3', documentName: 'Passport', sharedWith: 'International Bank', date: '2023-10-20', status: 'Denied' },
     { id: 'log4', documentName: 'Health Insurance', sharedWith: 'Downtown Clinic', date: '2023-11-05', status: 'Pending' },
 ];
+
+export const userProfile: UserProfile = {
+  name: 'John Doe',
+  title: 'Senior Software Engineer',
+  email: 'john.doe@example.com',
+  phone: '+1 (555) 123-4567',
+  location: 'San Francisco, CA',
+  imageUrl: 'https://picsum.photos/seed/1/300/300',
+  about: 'A passionate software engineer with over 10 years of experience in developing scalable web applications. I specialize in React, Node.js, and cloud technologies. Always eager to learn and take on new challenges.',
+  skills: ['React', 'TypeScript', 'Node.js', 'Firebase', 'Next.js', 'Tailwind CSS', 'Docker', 'CI/CD'],
+  experience: [
+    {
+      role: 'Senior Software Engineer',
+      company: 'Tech Solutions Inc.',
+      period: '2020 - Present',
+      description: 'Led the development of a new client-facing dashboard using Next.js and TypeScript. Mentored junior developers and improved code quality through code reviews and best practices.',
+    },
+    {
+      role: 'Software Engineer',
+      company: 'Innovate Co.',
+      period: '2017 - 2020',
+      description: 'Developed and maintained features for a large-scale e-commerce platform using React and Redux. Contributed to the migration of legacy code to a modern microservices architecture.',
+    },
+  ],
+  education: [
+    {
+      degree: 'M.S. in Computer Science',
+      institution: 'Stanford University',
+      period: '2015 - 2017',
+    },
+    {
+      degree: 'B.S. in Computer Science',
+      institution: 'University of California, Berkeley',
+      period: '2011 - 2015',
+    },
+  ],
+};

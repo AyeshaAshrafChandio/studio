@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from "lucide-react";
 
 export type Document = {
@@ -23,4 +24,26 @@ export type SharingLog = {
   sharedWith: string;
   date: string;
   status: 'Shared' | 'Pending' | 'Denied';
+};
+
+export type UserProfile = {
+  name: string;
+  title: string;
+  email: string;
+  phone: string;
+  location: string;
+  imageUrl: string;
+  about: string;
+  skills: string[];
+  experience: {
+    role: string;
+    company: string;
+    period: string;
+    description: string;
+  }[];
+  education: {
+    degree: string;
+    institution: string;
+    period: string;
+  }[];
 };
