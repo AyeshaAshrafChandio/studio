@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useState } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -20,9 +21,10 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Bell, UserCheck } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 // Mock data representing the queue from an organization's perspective
-const queueData = {
+const initialQueueData = {
   organizationName: "City Hospital",
   nowServing: { token: 88, userName: "Alice" },
   upNext: [
@@ -36,19 +38,57 @@ const queueData = {
     { token: 94, userName: "Grace" },
     { token: 95, userName: "Heidi" },
     { token: 96, userName: "Ivan" },
+    { token: 97, userName: "Judy" },
+    { token: 98, userName: "Mallory" },
+    { token: 99, userName: "Trent" },
   ],
 };
 
 export default function OrganizationQueuePage() {
+  const [queueData, setQueueData] = useState(initialQueueData);
+  const { toast } = useToast();
 
   const handleNextCustomer = () => {
-    // This will later be implemented to update Firestore
-    console.log("Calling next customer");
+    setQueueData((prevData) => {
+      if (prevData.upNext.length === 0) {
+        toast({
+            variant: "destructive",
+            title: "Queue is empty!",
+            description: "There are no more customers to call.",
+        });
+        return prevData;
+      }
+
+      const newNowServing = prevData.upNext[0];
+      let newUpNext = prevData.upNext.slice(1);
+      let newWaiting = [...prevData.waiting];
+
+      if (newWaiting.length > 0) {
+        newUpNext.push(newWaiting[0]);
+        newWaiting = newWaiting.slice(1);
+      }
+      
+      toast({
+        title: `Now Serving: ${newNowServing.userName} (${newNowServing.token})`,
+        description: "The queue has been updated.",
+      });
+
+      return {
+        ...prevData,
+        nowServing: newNowServing,
+        upNext: newUpNext,
+        waiting: newWaiting,
+      };
+    });
   };
 
   const handleNotifyUpcoming = () => {
-     // This will later be implemented to send notifications
+    // This will later be implemented to send notifications
     console.log("Notifying upcoming customers");
+    toast({
+        title: "Notifications Sent",
+        description: "The top 5 users in the queue have been notified."
+    })
   };
 
   return (
@@ -102,17 +142,23 @@ export default function OrganizationQueuePage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {queueData.upNext.map((user, index) => (
-                        <TableRow key={user.token}>
-                          <TableCell className="font-bold">{user.token}</TableCell>
-                          <TableCell>{user.userName}</TableCell>
-                          <TableCell className="text-right">
-                            <Badge variant={index === 0 ? "secondary" : "outline"}>
-                              {index === 0 ? "Next in line" : "Waiting"}
-                            </Badge>
-                          </TableCell>
+                      {queueData.upNext.length > 0 ? (
+                        queueData.upNext.map((user, index) => (
+                            <TableRow key={user.token}>
+                            <TableCell className="font-bold">{user.token}</TableCell>
+                            <TableCell>{user.userName}</TableCell>
+                            <TableCell className="text-right">
+                                <Badge variant={index === 0 ? "secondary" : "outline"}>
+                                {index === 0 ? "Next in line" : "Waiting"}
+                                </Badge>
+                            </TableCell>
+                            </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                            <TableCell colSpan={3} className="text-center h-24">No one is waiting in the 'Up Next' list.</TableCell>
                         </TableRow>
-                      ))}
+                      )}
                     </TableBody>
                   </Table>
                 </div>
@@ -131,14 +177,20 @@ export default function OrganizationQueuePage() {
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {queueData.waiting.map(user => (
-                    <div key={user.token} className="flex justify-between items-center p-3 bg-muted rounded-md">
-                        <p className="font-medium">{user.userName}</p>
-                        <p className="font-mono text-muted-foreground">{user.token}</p>
+                {queueData.waiting.length > 0 ? (
+                    <div className="space-y-3">
+                        {queueData.waiting.map(user => (
+                            <div key={user.token} className="flex justify-between items-center p-3 bg-muted rounded-md">
+                                <p className="font-medium">{user.userName}</p>
+                                <p className="font-mono text-muted-foreground">{user.token}</p>
+                            </div>
+                        ))}
                     </div>
-                ))}
-              </div>
+                ) : (
+                    <div className="text-center py-10 text-muted-foreground">
+                        The waiting list is empty.
+                    </div>
+                )}
             </CardContent>
           </Card>
         </div>
