@@ -15,6 +15,7 @@ import {
   LifeBuoy,
   Building,
   ChevronDown,
+  Info,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -34,8 +35,9 @@ const mainNavItems = [
 ];
 
 const orgNavItems = [
-    { href: "/organization-queue", label: "Queue Control" },
-    { href: "/organization-profile", label: "Profile & QR Code" },
+    { href: "/organization-guide", label: "Guidelines", icon: Info },
+    { href: "/organization-profile", label: "Profile & QR Code", icon: Building },
+    { href: "/organization-queue", label: "Queue Control", icon: Users },
 ]
 
 const secondaryNavItems = [
@@ -108,11 +110,12 @@ export function AppSidebarNav({ isMobile = false }: AppSidebarNavProps) {
                         key={item.href}
                         href={item.href}
                         className={cn(
-                            "block rounded-md px-3 py-1 text-muted-foreground transition-all hover:text-primary",
+                            "flex items-center gap-3 rounded-md px-3 py-2 text-muted-foreground transition-all hover:text-primary",
                              { "text-primary font-medium": isActive },
                             isMobile ? "text-base" : "text-sm"
                         )}
                     >
+                       <item.icon className="h-4 w-4" />
                        {item.label}
                     </Link>
                  )
