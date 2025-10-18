@@ -5,7 +5,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { PageHeader } from "@/components/page-header";
-import { Camera, HelpCircle, VideoOff, Loader2, ScanLine, FileText, Clock, KeyRound, MessageSquareKey } from "lucide-react";
+import { Camera, HelpCircle, VideoOff, Loader2, ScanLine, FileText, Clock, KeyRound, MessageSquare } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -225,7 +225,7 @@ export default function ScanPage() {
                 {!verificationMethod ? (
                     <div className="grid grid-cols-2 gap-4">
                         <Button variant="outline" onClick={() => setVerificationMethod('otp')}>
-                            <MessageSquareKey className="mr-2 h-4 w-4"/>
+                            <MessageSquare className="mr-2 h-4 w-4"/>
                             Generate OTP
                         </Button>
                          <Button variant="outline" onClick={() => setVerificationMethod('password')}>
@@ -286,5 +286,7 @@ export default function ScanPage() {
     </>
   );
 }
+
+    
 
     
