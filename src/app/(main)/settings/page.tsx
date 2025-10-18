@@ -1,3 +1,6 @@
+
+"use client";
+
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import {
@@ -70,7 +73,7 @@ export default function SettingsPage() {
               <CardTitle>Security</CardTitle>
               <CardDescription>
                 Change your password and manage security settings.
-              </-CardDescription>
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
