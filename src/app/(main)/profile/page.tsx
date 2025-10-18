@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { PageHeader } from "@/components/page-header";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -19,6 +19,7 @@ import {
   User,
   Star,
   Globe,
+  Camera,
 } from "lucide-react";
 import { userProfile as initialProfile } from "@/lib/data";
 import { Button } from "@/components/ui/button";
@@ -28,6 +29,7 @@ import { Textarea } from "@/components/ui/textarea";
 export default function ProfilePage() {
   const [isEditing, setIsEditing] = useState(false);
   const [userProfile, setUserProfile] = useState(initialProfile);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleInputChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -44,6 +46,24 @@ export default function ProfilePage() {
       ...prevProfile,
       skills: e.target.value.split(",").map((skill) => skill.trim()),
     }));
+  };
+
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      const file = e.target.files[0];
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setUserProfile((prevProfile) => ({
+          ...prevProfile,
+          imageUrl: reader.result as string,
+        }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
   };
 
   const toggleEdit = () => {
@@ -64,18 +84,35 @@ export default function ProfilePage() {
         <div className="md:col-span-1 space-y-8">
           <Card>
             <CardContent className="pt-6 flex flex-col items-center text-center">
-              <Avatar className="h-24 w-24 mb-4">
-                <AvatarImage
-                  src={userProfile.imageUrl}
-                  alt={userProfile.name}
-                />
-                <AvatarFallback>
-                  {userProfile.name
-                    .split(" ")
-                    .map((n) => n[0])
-                    .join("")}
-                </AvatarFallback>
-              </Avatar>
+              <div
+                className="relative group cursor-pointer"
+                onClick={isEditing ? handleAvatarClick : undefined}
+              >
+                <Avatar className="h-24 w-24 mb-4">
+                  <AvatarImage
+                    src={userProfile.imageUrl}
+                    alt={userProfile.name}
+                  />
+                  <AvatarFallback>
+                    {userProfile.name
+                      .split(" ")
+                      .map((n) => n[0])
+                      .join("")}
+                  </AvatarFallback>
+                </Avatar>
+                {isEditing && (
+                  <div className="absolute inset-0 bg-black/40 flex items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+                    <Camera className="h-8 w-8 text-white" />
+                  </div>
+                )}
+              </div>
+               <input
+                type="file"
+                ref={fileInputRef}
+                onChange={handleImageChange}
+                className="hidden"
+                accept="image/png, image/jpeg"
+              />
               {isEditing ? (
                 <div className="w-full px-4 space-y-2">
                   <Input
