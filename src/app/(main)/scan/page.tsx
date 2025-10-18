@@ -7,9 +7,20 @@ import { PageHeader } from "@/components/page-header";
 import { Camera, HelpCircle, VideoOff } from "lucide-react";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 
 export default function ScanPage() {
-  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(
+    null
+  );
+  const [scannedData, setScannedData] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { toast } = useToast();
 
@@ -20,13 +31,14 @@ export default function ScanPage() {
         toast({
           variant: "destructive",
           title: "Unsupported Browser",
-          description:
-            "Your browser does not support camera access.",
+          description: "Your browser does not support camera access.",
         });
         return;
       }
       try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+        });
         setHasCameraPermission(true);
         if (videoRef.current) {
           videoRef.current.srcObject = stream;
@@ -45,13 +57,37 @@ export default function ScanPage() {
 
     getCameraPermission();
 
+    // Placeholder for QR code scanning logic
+    const interval = setInterval(() => {
+      // In a real implementation, you'd use a library like jsQR to decode the video stream.
+      // For this placeholder, we'll simulate a scan every 5 seconds if the camera is on.
+      if (hasCameraPermission) {
+        // setScannedData("orgId:XYZ_Hospital_123");
+      }
+    }, 5000);
+
     return () => {
+      clearInterval(interval);
       if (videoRef.current && videoRef.current.srcObject) {
         const stream = videoRef.current.srcObject as MediaStream;
         stream.getTracks().forEach((track) => track.stop());
       }
     };
-  }, [toast]);
+  }, [toast, hasCameraPermission]);
+  
+  const handleShare = () => {
+    console.log("Sharing data with:", scannedData);
+    // Here you would implement the Firestore transaction to share data
+    toast({
+        title: "Data Shared",
+        description: `Your basic info has been shared.`,
+    });
+    setScannedData(null);
+  }
+
+  const handleCloseDialog = () => {
+    setScannedData(null);
+  }
 
   return (
     <>
@@ -93,7 +129,7 @@ export default function ScanPage() {
             <p className="text-center text-muted-foreground">
               Position the QR code within the frame to scan it.
             </p>
-            
+
             <Button variant="outline" className="w-full">
               <HelpCircle className="mr-2 h-5 w-5" />
               Scanning Help
@@ -101,6 +137,27 @@ export default function ScanPage() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!scannedData} onOpenChange={handleCloseDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Connect with Organization</DialogTitle>
+            <DialogDescription>
+              Do you want to share your basic data (Name, CNIC, Phone) with the
+              organization linked to this QR code?
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 px-2 bg-muted rounded-md">
+            <p className="text-sm font-mono text-muted-foreground break-all">{scannedData}</p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={handleCloseDialog}>
+              Cancel
+            </Button>
+            <Button onClick={handleShare}>Share Now</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }
