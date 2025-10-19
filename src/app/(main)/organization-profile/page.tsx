@@ -73,38 +73,31 @@ export default function OrganizationProfilePage() {
     });
   }
 
-  const handleSaveQrCode = async () => {
+  const handleSaveQrCode = () => {
     if (!qrCodeUrl) return;
 
     try {
-      // Fetch the image data from the cross-origin URL.
-      // This requires a proxy if the server doesn't allow CORS, but qrserver.com is permissive.
-      const response = await fetch(qrCodeUrl);
-      if (!response.ok) {
-        throw new Error('Network response was not ok.');
-      }
-      const blob = await response.blob();
+        // Create a direct download link by adding the download parameter to the API URL
+        const downloadUrl = `${qrCodeUrl}&download=1`;
 
-      // Create a temporary URL for the blob data
-      const objectUrl = window.URL.createObjectURL(blob);
-
-      // Create a link element, set its href and download attributes, and click it
-      const link = document.createElement('a');
-      link.href = objectUrl;
-      link.download = `${orgData.name.replace(/\s+/g, '_')}-qr-code.png`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      // Clean up the temporary URL
-      window.URL.revokeObjectURL(objectUrl);
+        // Create a temporary link element to trigger the download
+        const link = document.createElement('a');
+        link.href = downloadUrl;
+        
+        // Suggest a filename for the downloaded file
+        link.download = `${orgData.name.replace(/\s+/g, '_')}-qr-code.png`;
+        
+        // Append the link to the body, click it, and then remove it
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
 
     } catch (error) {
-        console.error("Error saving QR code:", error);
+        console.error("Error preparing QR code for download:", error);
         toast({
             variant: "destructive",
-            title: "Save Failed",
-            description: "Could not save the QR code. Please try right-clicking to save.",
+            title: "Download Failed",
+            description: "Could not prepare the QR code for download. Please try right-clicking to save.",
         });
     }
   };
